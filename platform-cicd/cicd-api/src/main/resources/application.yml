@@ -1,0 +1,51 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cicd-api
+  datasource:
+    # 外部依赖的地址与口令全部通过环境变量注入，仓库内不保存任何真实凭据
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:cicd}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+cicd:
+  jwt:
+    # 生产环境必须用 CICD_JWT_SECRET 覆盖
+    secret: ${CICD_JWT_SECRET:dev-only-jwt-secret-change-me}
+    expire-minutes: 120
+  crypto:
+    # 32 字节主密钥的 Base64（AES 凭证加密用），生产环境必须用 CICD_CRYPTO_MASTER_KEY 覆盖
+    master-key: ${CICD_CRYPTO_MASTER_KEY:Zmxvd2RlcGxveS1kZXYtbWFzdGVyLWtleS0zMmJ5dGUhIQ==}
+  # 日志分片目录：必须与 cicd-worker 的 cicd.worker.work-dir 指向同一存储
+  log:
+    work-dir: ${CICD_LOG_WORK_DIR:./workdir}
+  service:
+    # worker 回调平台内部接口时的 HMAC 校验密钥，生产环境必须覆盖
+    hmac:
+      secret: ${CICD_SERVICE_HMAC_SECRET:dev-only-hmac-secret-change-me}
+
+logging:
+  level:
+    com.demo.cicd: info

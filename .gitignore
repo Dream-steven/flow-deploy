@@ -1,0 +1,74 @@
+# ============================================================
+# 敏感信息与凭据：任何含真实口令的文件都不允许入库
+# ============================================================
+# 本地/环境专用配置（放真实口令，务必保持忽略）
+application-local.yml
+application-local.yaml
+application-local*.yml
+application-local*.yaml
+*-local.yml
+*-local.yaml
+*.local.yml
+.env
+.env.*
+!.env.example
+settings.xml
+*令牌*
+*token*.txt
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+id_rsa*
+# 备注：仓库中只保留 application.yml（全部走环境变量占位）
+!platform-cicd/**/src/main/resources/application.yml
+
+# ============================================================
+# 设计与方案文档：只保留在本地，不上传
+# ============================================================
+*.docx
+*.doc
+*.pdf
+*.pptx
+*.xlsx
+docs/
+开发方案/
+api_contract.md
+error_codes.md
+module_map.md
+.screenshots/
+.tmp/
+
+# ============================================================
+# 构建产物与依赖
+# ============================================================
+target/
+*.jar
+*.war
+dist/
+node_modules/
+.venv/
+workdir/
+frontend/public/*.map
+
+# ============================================================
+# 运行日志与临时文件
+# ============================================================
+*.log
+logs/
+*.tmp
+*.bak
+*~
+
+# ============================================================
+# IDE / 系统
+# ============================================================
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db

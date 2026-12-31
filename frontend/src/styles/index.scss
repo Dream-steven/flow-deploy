@@ -1,0 +1,156 @@
+@use './variables.scss' as *;
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei',
+    Arial, sans-serif;
+  color: $text-main;
+  background: $page-gradient;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: $primary;
+}
+
+// 通用页面容器
+.page-container {
+  padding: 16px;
+  // 注意：不能带 both/forwards 填充模式，否则动画结束后 transform 残留为
+  // translateY(0)，会创建 containing block，导致内部 fixed 定位的 el-dialog
+  // 相对容器而非视口定位（弹窗跑到屏幕外）。
+  animation: fade-in-up 0.35s ease;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 卡片
+.page-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: $card-shadow;
+  transition: box-shadow 0.25s ease;
+}
+
+.page-card:hover {
+  box-shadow: $card-shadow-hover;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.pagination-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.text-sub {
+  color: $text-sub;
+  font-size: 12px;
+}
+
+.mono {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+// 日志查看器容器
+.log-viewer {
+  background: #1e1e1e;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+// 表格圆角与表头色（全局）
+.el-table {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.el-table th.el-table__cell {
+  background: #f7f9fc !important;
+  color: #303133;
+  font-weight: 600;
+}
+
+// 全局隐藏原生滚动条（保留滚动功能），只影响 overflow:auto/scroll 的普通容器；
+// 表格使用 el-scrollbar 自定义滚动条，不受影响，仍保留可见滚动条。
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+// xterm 终端（执行日志 / 服务运行日志）恢复可见滚动条：日志内容长时仍可拖动浏览。
+.xterm-viewport {
+  scrollbar-width: thin;
+  -ms-overflow-style: auto;
+}
+.xterm-viewport::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+.xterm-viewport::-webkit-scrollbar-thumb {
+  background: rgba(144, 147, 153, 0.5);
+  border-radius: 4px;
+}
+.xterm-viewport::-webkit-scrollbar-thumb:hover {
+  background: rgba(144, 147, 153, 0.85);
+}
+
+// 路由切换过渡
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}

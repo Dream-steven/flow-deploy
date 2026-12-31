@@ -1,0 +1,69 @@
+server:
+  # worker 内置 actuator 健康检查端口（8080 给 cicd-api，避免与其它应用冲突）
+  port: 8090
+  tomcat:
+    threads:
+      max: 20
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+spring:
+  application:
+    name: cicd-worker
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:cicd}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        # 处理失败的投递不重回队列，直接走死信（避免毒消息无限重投打爆日志）
+        default-requeue-rejected: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+cicd:
+  worker:
+    work-dir: ${CICD_LOG_WORK_DIR:./workdir}
+    concurrency: ${CICD_WORKER_CONCURRENCY:1}
+    prefetch: 1
+    stage-timeout-minutes: 15
+    id: ${CICD_WORKER_ID:worker-1}
+    tag: ${CICD_WORKER_TAG:docker-worker-1}
+    api-base-url: ${CICD_API_BASE_URL:http://localhost:8080}
+    # 镜像算子使用的 Docker daemon；mode=java(docker-java，默认) | cli(docker CLI 回退)
+    image:
+      mode: ${CICD_IMAGE_MODE:java}
+      docker-host: ${DOCKER_HOST_TCP:tcp://localhost:2375}
+    # REVIEW 轻量静态分析默认工具：pmd|checkstyle|spotbugs|none
+    review:
+      tool: ${CICD_REVIEW_TOOL:pmd}
+  service:
+    hmac:
+      secret: ${CICD_SERVICE_HMAC_SECRET:dev-only-hmac-secret-change-me}
+  crypto:
+    master-key: ${CICD_CRYPTO_MASTER_KEY:Zmxvd2RlcGxveS1kZXYtbWFzdGVyLWtleS0zMmJ5dGUhIQ==}
+
+logging:
+  level:
+    com.demo.cicd: info
